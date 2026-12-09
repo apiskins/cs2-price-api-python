@@ -43,8 +43,9 @@ class ClientTest(unittest.TestCase):
 
         self.assertEqual(item["offers"][0]["price"], 33.1)
         self.assertEqual(calls[0].headers["X-API-KEY"], "k")
-        self.assertEqual(urlparse(calls[0].url).path, "/v1/offers/AK-47%20%7C%20Redline%20%28Field-Tested%29")
-        self.assertEqual(query(calls[0].url)["providers"], ["cs_float,buff_163"])
+        self.assertEqual(urlparse(calls[0].url).path, "/v1/offers/single")
+        self.assertEqual(query(calls[0].url)["market_hash_name"], [REDLINE])
+        self.assertEqual(query(calls[0].url)["provider"], ["cs_float,buff_163"])
         self.assertEqual(api.last_usage, Usage(limit=1000, remaining=999))
 
     def test_get_answers_none_on_404(self):
@@ -53,17 +54,19 @@ class ClientTest(unittest.TestCase):
 
     def test_list_splits_more_than_100_names_and_drops_repeats(self):
         names = [f"Item {i}" for i in range(250)]
-        answer = lambda url: {"body": [{"market_hash_name": name, "orders": []} for name in query(url)["market_hash_name"]]}
+        answer = lambda url: {"body": [{"market_hash_name": name, "orders": []} for name in query(url)["market_hash_names"]]}
         transport, calls = stand_in(answer, answer, answer)
         items = ApiSkins(api_key="k", transport=transport).orders.list(names + ["Item 0"])
 
-        self.assertEqual([len(query(call.url)["market_hash_name"]) for call in calls], [100, 100, 50])
+        self.assertTrue(all(urlparse(call.url).path == "/v1/orders/batch" for call in calls))
+        self.assertEqual([len(query(call.url)["market_hash_names"]) for call in calls], [100, 100, 50])
         self.assertEqual(len(items), 250)
 
     def test_list_without_names_asks_for_every_item_once(self):
         transport, calls = stand_in({"body": []})
         ApiSkins(api_key="k", transport=transport).offers.list()
         self.assertEqual(len(calls), 1)
+        self.assertEqual(urlparse(calls[0].url).path, "/v1/offers/all")
         self.assertEqual(urlparse(calls[0].url).query, "")
 
     def test_waits_out_a_short_429(self):
@@ -105,7 +108,7 @@ class AsyncClientTest(unittest.TestCase):
 
         def handler(request):
             seen.append(request)
-            names = request.url.params.get_list("market_hash_name")
+            names = request.url.params.get_list("market_hash_names")
             if names:
                 return httpx.Response(200, json=[{"market_hash_name": name, "offers": []} for name in names])
             return httpx.Response(200, json={"market_hash_name": REDLINE, "offers": [{"provider": "steam", "price": 40}]}, headers={"X-Usage-Limit": "100", "X-Usage-Remaining": "98"})

@@ -23,8 +23,13 @@ OfferProvider = Literal[
     "loot_farm",
     "cs_trade",
     "tradeit",
+    "mannco_store",
+    "dupe_fi",
+    "skin_lab",
+    "skin_pay",
     "steam",
     "sih",
+    "cube_skins",
 ]
 
 OrderProvider = Literal["dmarket", "market_csgo", "steam"]
@@ -51,8 +56,13 @@ OFFER_PROVIDERS: Tuple[str, ...] = (
     "loot_farm",
     "cs_trade",
     "tradeit",
+    "mannco_store",
+    "dupe_fi",
+    "skin_lab",
+    "skin_pay",
     "steam",
     "sih",
+    "cube_skins",
 )
 
 #: Every marketplace the order methods answer for.

@@ -41,7 +41,7 @@ api.offers.get("AWP | Asiimov (Field-Tested)", providers=["cs_float", "skinport"
 # many items: 100 per request, longer lists are split for you
 api.offers.list(["AWP | Asiimov (Field-Tested)", "★ Karambit | Doppler (Factory New)"])
 
-# every listed item in one answer
+# every listed item in one answer (paid plans)
 api.offers.list()
 ```
 
@@ -52,7 +52,7 @@ api.orders.get("AK-47 | Redline (Field-Tested)")
 # {"market_hash_name": "...", "orders": [{"provider": "dmarket", "price": 24.51}, {"provider": "steam", "price": 26.1}]}
 
 api.orders.list([...], providers=["dmarket", "market_csgo"])
-api.orders.list()  # every item with a buy order
+api.orders.list()  # every item with a buy order (paid plans)
 ```
 
 `highest_order(item)` picks the best one.
@@ -79,17 +79,17 @@ asyncio.run(main())
 
 ## Marketplaces
 
-`OFFER_PROVIDERS` and `ORDER_PROVIDERS` list the ids: `cs_float`, `buff_163`, `youpin`, `dmarket`, `skinport`, `cs_money`, `market_csgo`, `buff_market`, `waxpeer`, `lis_skins`, `skin_baron`, `halo_skins`, `white_market`, `shadow_pay`, `skins`, `skin_swap`, `cs_deals`, `loot_farm`, `cs_trade`, `tradeit`, `steam`, `sih`.
+`OFFER_PROVIDERS` and `ORDER_PROVIDERS` list the ids: `cs_float`, `buff_163`, `youpin`, `dmarket`, `skinport`, `cs_money`, `market_csgo`, `buff_market`, `waxpeer`, `lis_skins`, `skin_baron`, `halo_skins`, `white_market`, `shadow_pay`, `skins`, `skin_swap`, `cs_deals`, `loot_farm`, `cs_trade`, `tradeit`, `mannco_store`, `dupe_fi`, `skin_lab`, `skin_pay`, `steam`, `sih`, `cube_skins`.
 
 ## Plans
 
-The **free plan answers Steam's prices and buy orders**, 100 requests per 30 days. Every other marketplace, and higher limits, need a paid plan ([pricing](https://apiskins.com/pricing)). Asking for a marketplace your plan lacks raises a 403.
+Every plan, the free one too, answers every marketplace for one item or a list of items (`get`, and `list` with names). Every item at once (`list()` with no names) needs a paid plan, as do higher limits ([pricing](https://apiskins.com/pricing)); on the free plan it raises a 403.
 
 Each answer carries what is left of your 30-day limit:
 
 ```python
 api.offers.get("AK-47 | Redline (Field-Tested)")
-print(api.last_usage)  # Usage(limit=100, remaining=99) on the free plan
+print(api.last_usage)  # Usage(limit=100, remaining=99)
 ```
 
 ## Errors and limits

@@ -15,7 +15,7 @@ from ._core import (
     Usage,
     batches,
     error_message,
-    item_path,
+    item_query,
     parse,
     provider_query,
     read_usage,
@@ -103,7 +103,7 @@ class ApiSkins:
 
     def _one(self, route: str, market_hash_name: str, providers: Optional[Iterable[str]]) -> Any:
         try:
-            return self._request(item_path(route, market_hash_name), provider_query(providers))
+            return self._request(f"/v1/{route}/single", item_query(market_hash_name) + provider_query(providers))
         except ApiSkinsError as error:
             if error.status == 404:
                 return None
@@ -112,11 +112,11 @@ class ApiSkins:
     def _many(self, route: str, market_hash_names: Optional[Iterable[str]], providers: Optional[Iterable[str]]) -> List[Any]:
         base = provider_query(providers)
         if market_hash_names is None:
-            return self._request(f"/v1/{route}", base)
+            return self._request(f"/v1/{route}/all", base)
 
         results: List[Any] = []
         for batch in batches(market_hash_names):
-            results.extend(self._request(f"/v1/{route}", base + [("market_hash_name", name) for name in batch]))
+            results.extend(self._request(f"/v1/{route}/batch", base + [("market_hash_names", name) for name in batch]))
         return results
 
 
@@ -129,7 +129,7 @@ class _Offers:
         return self._client._one("offers", market_hash_name, providers)
 
     def list(self, market_hash_names: Optional[Iterable[str]] = None, providers: Optional[Iterable[str]] = None) -> List[ItemOffers]:
-        """Many items' offers: those named (100 per request, split for you), or every listed item when left out."""
+        """Many items' offers: those named (100 per request, split for you; unlisted ones left out), on every plan, or every listed item when left out, on paid plans."""
         return self._client._many("offers", market_hash_names, providers)
 
 
@@ -142,5 +142,5 @@ class _Orders:
         return self._client._one("orders", market_hash_name, providers)
 
     def list(self, market_hash_names: Optional[Iterable[str]] = None, providers: Optional[Iterable[str]] = None) -> List[ItemOrders]:
-        """Many items' buy orders: those named (100 per request, split for you), or every item with one when left out."""
+        """Many items' buy orders: those named (100 per request, split for you; ones without an order left out), on every plan, or every item with one when left out, on paid plans."""
         return self._client._many("orders", market_hash_names, providers)

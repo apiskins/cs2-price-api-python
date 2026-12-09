@@ -3,9 +3,9 @@
 import json
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, TypedDict, Union
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 DEFAULT_BASE_URL = "https://api.apiskins.com"
 USER_AGENT = f"cs2-price-api-python/{__version__}"
@@ -16,18 +16,28 @@ BATCH_SIZE = 100
 KEY_HELP = "sign in at https://apiskins.com and copy it from https://apiskins.com/api-docs"
 
 
-class Offer(TypedDict):
+class _OfferPrice(TypedDict):
+    provider: str
+    price: float
+
+
+class Offer(_OfferPrice, total=False):
     """One marketplace's cheapest listing of an item, in USD."""
 
+    #: When this price last changed (ms since 1970), or None if unknown.
+    changed_ms: Optional[int]
+
+
+class _OrderPrice(TypedDict):
     provider: str
     price: float
 
 
-class Order(TypedDict):
+class Order(_OrderPrice, total=False):
     """One marketplace's highest buy order for an item, in USD."""
 
-    provider: str
-    price: float
+    #: When this price last changed (ms since 1970), or None if unknown.
+    changed_ms: Optional[int]
 
 
 class ItemOffers(TypedDict):
@@ -112,13 +122,13 @@ def provider_query(providers: Optional[Iterable[str]]) -> List[Tuple[str, str]]:
     if isinstance(providers, str):
         providers = [providers]
     joined = ",".join(providers)
-    return [("providers", joined)] if joined else []
+    return [("provider", joined)] if joined else []
 
 
-def item_path(route: str, market_hash_name: str) -> str:
+def item_query(market_hash_name: str) -> List[Tuple[str, str]]:
     if not market_hash_name:
         raise ValueError("market_hash_name is required")
-    return f"/v1/{route}/{quote(market_hash_name, safe='')}"
+    return [("market_hash_name", market_hash_name)]
 
 
 def batches(names: Union[str, Iterable[str]]) -> List[List[str]]:

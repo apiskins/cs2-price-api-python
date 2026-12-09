@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cs2-price-api"
-version = "1.0.0"
+version = "1.1.0"
 description = "Official API Skins client for CS2 skin prices: the cheapest offers and highest buy orders across marketplaces"
 readme = "README.md"
 license = "MIT"
